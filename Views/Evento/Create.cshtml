@@ -1,0 +1,56 @@
+﻿@model Eventos.Models.Evento
+
+<div class="container mt-4">
+    <h2>Crear Nuevo Evento</h2>
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label">Nombre del Evento</label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Fecha" class="form-label">Fecha y Hora</label>
+                    <input asp-for="Fecha" class="form-control" type="datetime-local" value="@Model.Fecha.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="Fecha" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Lugar" class="form-label">Lugar</label>
+                    <input asp-for="Lugar" class="form-control" />
+                    <span asp-validation-for="Lugar" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="CapacidadMaxima" class="form-label">Capacidad Máxima</label>
+                    <input asp-for="CapacidadMaxima" class="form-control" type="number" />
+                    <span asp-validation-for="CapacidadMaxima" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Estado" class="form-label">Estado</label>
+                    <select asp-for="Estado" class="form-select">
+                        <option value="Activo">Activo</option>
+                        <option value="Cancelado">Cancelado</option>
+                        <option value="Finalizado">Finalizado</option>
+                    </select>
+                    <span asp-validation-for="Estado" class="text-danger"></span>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Guardar</button>
+                <a asp-action="Index" class="btn btn-secondary">Ir a lista de Eventos</a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Ir a Inicio</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

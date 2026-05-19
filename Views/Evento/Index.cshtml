@@ -1,0 +1,100 @@
+﻿@model IEnumerable<Eventos.Models.Evento>
+
+@{
+    ViewData["Title"] = "Listado de Eventos";
+    var eventosActivos = Model.Where(e => e.Estado == "Activo").ToList();
+    var eventosHistorial = Model.Where(e => e.Estado == "Finalizado" || e.Estado == "Cancelado").ToList();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Gestión de Eventos</h2>
+        <a asp-action="Create" class="btn btn-primary">Nuevo Evento</a>
+    </div>
+
+    <div class="card mb-5 border-success shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Eventos Activos / Próximos</h4>
+        </div>
+        <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light position-sticky top-0" style="z-index: 1; box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.4);">
+                    <tr>
+                        <th>Evento</th>
+                        <th>Fecha</th>
+                        <th>Lugar</th>
+                        <th>Capacidad</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in eventosActivos)
+                    {
+                        <tr>
+                            <td class="align-middle fw-bold">@item.Nombre</td>
+                            <td class="align-middle">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="align-middle">@item.Lugar</td>
+                            <td class="align-middle">@item.CapacidadMaxima personas</td>
+                            <td class="align-middle text-center">
+                                <a asp-action="GestionarInscritos" asp-route-id="@item.Id" class="btn btn-sm btn-success">Inscripciones</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm bg-white text-primary border border-primary"><i class="fa-solid fa-pen-to-square"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm bg-white text-danger border border-danger"><i class="fa-solid fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!eventosActivos.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No hay eventos activos en este momento.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card border-secondary shadow-sm mb-5">
+        <div class="card-header bg-secondary text-white">
+            <h4 class="mb-0">Historial de Eventos (Finalizados / Cancelados)</h4>
+        </div>
+        <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light position-sticky top-0" style="z-index: 1; box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.4);">
+                    <tr>
+                        <th>Evento</th>
+                        <th>Fecha</th>
+                        <th>Lugar</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in eventosHistorial)
+                    {
+                        <tr>
+                            <td class="align-middle text-muted">@item.Nombre</td>
+                            <td class="align-middle text-muted">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="align-middle text-muted">@item.Lugar</td>
+                            <td class="align-middle">
+                                <span class="badge @(item.Estado == "Cancelado" ? "bg-danger" : "bg-dark")">
+                                    @item.Estado
+                                </span>
+                            </td>
+                            <td class="align-middle">
+                                <a asp-action="GestionarInscritos" asp-route-id="@item.Id" class="btn btn-sm btn-outline-dark">Ver Historial</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm bg-white text-primary border border-primary"><i class="fa-solid fa-pen-to-square"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm bg-white text-danger border border-danger"><i class="fa-solid fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!eventosHistorial.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No hay eventos en el historial.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

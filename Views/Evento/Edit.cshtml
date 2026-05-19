@@ -1,0 +1,110 @@
+﻿@model Eventos.Models.Evento
+
+<div class="container mt-4">
+    <h2>Editar Evento</h2>
+
+    <!-- BLOQUE DE ADVERTENCIA DE CAPACIDAD EXCEDIDA -->
+    @if (ViewBag.ExcedeCapacidad != null && ViewBag.ExcedeCapacidad == true)
+    {
+        <div class="alert alert-danger mt-3 border-danger shadow-sm">
+            <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> ¡Capacidad Excedida!</h4>
+            <p>
+                Estás intentando reducir la capacidad del evento a <strong>@Model.CapacidadMaxima</strong>,
+                pero actualmente tienes <strong>@ViewBag.InscritosActuales</strong> participantes inscritos activos.
+            </p>
+            <p class="mb-3">
+                Sobran <strong>@ViewBag.Excedente</strong> participantes. Tienes dos opciones para continuar:
+            </p>
+            
+            <hr>
+            
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <!-- Manual -->
+                <a asp-action="GestionarInscritos" asp-route-id="@Model.Id" class="btn btn-warning">
+                    Ir a eliminar manualmente a quienes yo decida
+                </a>
+
+                <!-- Automática -->
+                <form asp-action="Edit" method="post">
+                    <!-- Mantenemos vivos los datos que el usuario escribió para no perderlos -->
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="Nombre" />
+                    <input type="hidden" asp-for="Fecha" />
+                    <input type="hidden" asp-for="Lugar" />
+                    <input type="hidden" asp-for="CapacidadMaxima" />
+                    <input type="hidden" asp-for="Estado" />
+                    <input type="hidden" asp-for="Status" />
+                    
+                    <!-- Bandera de confirmación activada -->
+                    <input type="hidden" name="confirmarReduccion" value="true" />
+                    <button type="submit" class="btn btn-danger">
+                        El sistema eliminará automáticamente a los últimos @ViewBag.Excedente y guardará los cambios
+                    </button>
+                </form>
+
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </div>
+
+        <style>
+                #formularioNormal {
+                    display: none;
+                }
+        </style>
+    }
+
+    <div class="row mt-3" id="formularioNormal">
+        <div class="col-md-6">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                <!-- Campos ocultos necesarios para mantener el estado -->
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Status" />
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label">Nombre del Evento</label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Fecha" class="form-label">Fecha y Hora</label>
+                    <input asp-for="Fecha" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="Fecha" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Lugar" class="form-label">Lugar</label>
+                    <input asp-for="Lugar" class="form-control" />
+                    <span asp-validation-for="Lugar" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="CapacidadMaxima" class="form-label">Capacidad Máxima</label>
+                    <input asp-for="CapacidadMaxima" class="form-control" type="number" />
+                    <span asp-validation-for="CapacidadMaxima" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Estado" class="form-label">Estado</label>
+                    <select asp-for="Estado" class="form-select">
+                        <option value="Activo">Activo</option>
+                        <option value="Cancelado">Cancelado</option>
+                        <option value="Finalizado">Finalizado</option>
+                    </select>
+                    <span asp-validation-for="Estado" class="text-danger"></span>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

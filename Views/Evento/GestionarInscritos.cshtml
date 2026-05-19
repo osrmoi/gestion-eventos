@@ -1,0 +1,192 @@
+﻿@model Eventos.Models.Evento
+
+<div class="container mt-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Exito"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Informacion del Evento -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Gestión de Evento: @Model.Nombre</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3"><strong>Fecha:</strong> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="col-md-3"><strong>Lugar:</strong> @Model.Lugar</div>
+                <div class="col-md-3"><strong>Estado:</strong> @Model.Estado</div>
+                <div class="col-md-3">
+                    <strong>Capacidad:</strong>
+                    <span class="badge @(ViewBag.Lleno ? "bg-danger" : "bg-success")">
+                        @ViewBag.Inscripciones.Count / @Model.CapacidadMaxima
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buscador de Participantes (Solo se muestra si hay cupo) -->
+    @if (!ViewBag.Lleno)
+    {
+        <div class="card mb-4 border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Buscar y Agregar Participante</h5>
+            </div>
+            <div class="card-body">
+                <!-- Formulario de Búsqueda -->
+                <form asp-action="GestionarInscritos" method="get" class="row gx-3 align-items-end mb-3">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar por Nombre:</label>
+                        <input type="text" name="buscarNombre" class="form-control" value="@ViewBag.BuscarNombre" placeholder="Ej. Juan Pérez" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar por Correo:</label>
+                        <input type="text" name="buscarEmail" class="form-control" value="@ViewBag.BuscarEmail" placeholder="Ej. juan@correo.com" />
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                        <a asp-action="GestionarInscritos" asp-route-id="@Model.Id" class="btn btn-secondary">Limpiar</a>
+                    </div>
+                </form>
+
+                <!-- Resultados de la Búsqueda -->
+                @if (ViewBag.HayBusqueda != null && ViewBag.HayBusqueda)
+                {
+                    var resultados = ViewBag.ResultadosBusqueda as List<Eventos.Models.Participante>;
+                    
+                    if (resultados != null && resultados.Count > 0)
+                    {
+                        <table class="table table-sm table-hover border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in resultados)
+                                {
+                                    <tr>
+                                        <td class="align-middle">@p.NombreCompleto</td>
+                                        <td class="align-middle">@p.Email</td>
+                                        <td class="text-end">
+                                            <form asp-action="Inscribir" method="post">
+                                                <input type="hidden" name="eventoId" value="@Model.Id" />
+                                                <input type="hidden" name="participanteId" value="@p.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success">Inscribir</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info py-2 mb-0">
+                            No se encontraron participantes disponibles con esos datos.
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            Este evento ha alcanzado su capacidad máxima. No se admiten más inscripciones.
+        </div>
+    }
+
+    <!-- Tabla de Inscritos -->
+    <h4 class="mt-4">Participantes Inscritos</h4>
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th class="text-center">Asistencia</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Fecha de Inscripción</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var inscripcion in ViewBag.Inscripciones)
+            {
+                <tr>
+                    <td class="text-center align-middle">
+                        <input class="form-check-input fs-5 border-secondary" type="checkbox"
+                        @(inscripcion.Asistio == true ? "checked" : "")
+                               onchange="marcarAsistencia(this, @inscripcion.Id)" />
+                    </td>
+                    <td>@inscripcion.Participante.NombreCompleto</td>
+                    <td>@inscripcion.Participante.Email</td>
+                    <td>@inscripcion.Participante.Telefono</td>
+                    <td>@inscripcion.FechaInscripcion.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-center">
+                        <form asp-action="EliminarInscripcion" method="post" onsubmit="return confirm('¿Estás seguro de remover a este participante del evento?');">
+                            <input type="hidden" name="inscripcionId" value="@inscripcion.Id" />
+                            <input type="hidden" name="eventoId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover participante">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (ViewBag.Inscripciones.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center">No hay participantes inscritos aún.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-action="Index" class="btn btn-secondary mt-3">Ir a lista de Eventos</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary mt-3">Ir al Inicio</a>
+</div>
+
+@section Scripts {
+    <script>
+        function marcarAsistencia(checkbox, idInscripcion) {
+            const formData = new FormData();
+            formData.append('inscripcionId', idInscripcion);
+            formData.append('asistio', checkbox.checked);
+
+            // Hacemos la petición silenciosa al servidor usando la ruta generada dinámicamente por C#
+            fetch('@Url.Action("ActualizarAsistencia", "Evento")', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    alert("Error interno al intentar guardar la asistencia.");
+                    // Si el servidor falla, revertimos el click visualmente
+                    checkbox.checked = !checkbox.checked;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Error de conexión. Revisa tu red.");
+                checkbox.checked = !checkbox.checked;
+            });
+        }
+    </script>
+}

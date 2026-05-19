@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <h2 class="text-center">Calendario de Eventos Académicos</h2>
+        </div>
+    </div>
+    
+    <div id="calendario"></div>
+</div>
+
+@section Scripts {
+    <!-- Importar la librería FullCalendar v6 usando CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+
+    <!-- Inicializar el calendario mediante JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+        var calendarEl = document.getElementById('calendario');
+
+        // Configuramos una nueva instancia de FullCalendar
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth', 
+        locale: 'es', 
+        headerToolbar: {
+        left: 'prev,next today', 
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay' 
+        },
+        buttonText: {
+        today: 'Hoy',
+        month: 'Mes',
+        week: 'Semana',
+        day: 'Día'
+        },
+        events: '/Home/GetEventosCalendario',
+       
+        dateClick: function(info) {
+        // info.dateStr contiene la fecha u hora seleccionada en formato texto
+        // Armamos la URL apuntando a Create y le pasamos el parámetro
+        var url = '@Url.Action("Create", "Evento")' + '?fecha=' + encodeURIComponent(info.dateStr);
+                
+        // Redirigimos al usuario a esa URL
+        window.location.href = url;
+        },
+
+        eventClick: function(info) {
+        if (info.event.url) {
+        window.location.href = info.event.url;
+        info.jsEvent.preventDefault();
+        }
+        },
+
+        themeSystem: 'bootstrap5',
+        height: 650
+        });
+
+        calendar.render();
+        });
+    </script>
+}

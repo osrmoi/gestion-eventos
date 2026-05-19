@@ -1,0 +1,83 @@
+﻿@model Eventos.Models.Participante
+
+<div class="container mt-4">
+    <h2>Crear Participante</h2>
+
+    <!-- BLOQUE DE RESOLUCIÓN DE CONFLICTOS -->
+    @if (ViewBag.ParticipanteExistente != null)
+    {
+        var existente = ViewBag.ParticipanteExistente as Eventos.Models.Participante;
+        <div class="alert alert-warning mt-3 border-warning">
+            <h4 class="alert-heading text-danger"><i class="bi bi-exclamation-triangle"></i> Usuario con correo ya registrado</h4>
+            <p>Se encontró un participante eliminado previamente con el correo <strong>@existente.Email</strong>.</p>
+            
+            <hr />
+            <h5>Detalles del registro existente:</h5>
+            <ul>
+                <li><strong>Nombre:</strong> @existente.NombreCompleto</li>
+                <li><strong>Teléfono:</strong> @(string.IsNullOrEmpty(existente.Telefono) ? "N/A" : existente.Telefono)</li>
+                <li><strong>Fecha de alta original:</strong> @existente.FechaRegistro?.ToString("dd/MM/yyyy")</li>
+            </ul>
+
+            <div class="d-flex gap-2 mt-3">
+                <!-- Reactivar -->
+                <form asp-action="Reactivar" method="post">
+                    <input type="hidden" name="id" value="@existente.Id" />
+                    <button type="submit" class="btn btn-success">
+                        Reactivar registro existente
+                    </button>
+                </form>
+
+                <!-- Reemplazar -->
+                <form asp-action="Reemplazar" method="post">
+                    <input type="hidden" name="id" value="@existente.Id" />
+                    <!-- Mandamos los datos nuevos que el usuario acaba de escribir -->
+                    <input type="hidden" name="nuevoNombre" value="@Model.NombreCompleto" />
+                    <input type="hidden" name="nuevoTelefono" value="@Model.Telefono" />
+                    <button type="submit" class="btn btn-primary">
+                        Reemplazar con los datos nuevos
+                    </button>
+                </form>
+            </div>
+            
+            <div class="mt-2 text-muted small">
+                * Si deseas usar un correo distinto, simplemente corrige el campo de email abajo y vuelve a intentar guardar.
+            </div>
+        </div>
+    }
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="NombreCompleto" class="form-label">Nombre Completo</label>
+                    <input asp-for="NombreCompleto" class="form-control" />
+                    <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Telefono" class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" class="form-control" />
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Guardar</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
